@@ -69,3 +69,5 @@ def buscar_movimentacao_por_id(movimentacao_id: int):
             f"Movimentação com ID {movimentacao_id} não encontrada."
         )
     return movimentacao
+
+

@@ -2,9 +2,13 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.exceptions import AppError
-from app.routers import categoria_router, material_router
-
-from app.routers import categoria_router, material_router, movimentacao_router
+from app.routers import (
+    categoria_router,
+    material_router,
+    movimentacao_router,
+    secao_router,
+    solicitacao_router,
+)
 
 app = FastAPI(
     title="API Estoque Almoxarifado",
@@ -24,10 +28,8 @@ def tratar_app_error(request: Request, exc: AppError):
 def health_check():
     return {"status": "ok", "mensagem": "API Estoque Almoxarifado rodando"}
 
-
-app.include_router(categoria_router.router)
-app.include_router(material_router.router)
-
 app.include_router(categoria_router.router)
 app.include_router(material_router.router)
 app.include_router(movimentacao_router.router)
+app.include_router(secao_router.router)
+app.include_router(solicitacao_router.router)

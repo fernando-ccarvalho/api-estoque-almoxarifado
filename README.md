@@ -8,14 +8,14 @@ API REST desenvolvida em Python com FastAPI e PostgreSQL para controle de **mate
 - **Prevenção de duplicidade e auditoria (Soft Delete):** cada material possui um código único (SKU) padronizado. Materiais já movimentados não são apagados fisicamente (`DELETE`), mas inativados (`ativo = False`) para preservar o histórico contábil.
 - **Fluxo de solicitações com aprovação parcial:** setores registram pedidos especificando a `quantidade_solicitada`. O administrador pode aprovar total ou parcialmente (`quantidade_aprovada`), seguindo os estados:
   `PENDENTE` → `APROVADA` / `REJEITADA` → `ENTREGUE`.
-- **Movimentação como extrato imutável:** toda entrada, saída ou ajuste gera um registro permanente com data, quantidade e responsável. O saldo nunca pode ficar negativo (controle garantido por transação no banco).
+- **Movimentação como extrato imutável:** toda entrada, saída ou ajuste gera um registro permanente com data, quantidade e responsável. O saldo nunca pode ficar negativo (controle garantido por transação e bloqueio `FOR UPDATE` no banco).
 - **Fora de escopo na V1:** cautela/empréstimo de ferramentas, controle financeiro/preço médio, notas fiscais e gestão de fornecedores.
 
 ## Stack Técnica
 
 - **Linguagem:** Python 3.10+
 - **Framework Web:** FastAPI + Pydantic (validação de dados e documentação Swagger)
-- **Banco de Dados:** PostgreSQL (SQL puro com foco em integridade, `JOIN`s e transações)
+- **Banco de Dados:** PostgreSQL (SQL puro com foco em integridade, transações e controle de concorrência)
 - **Qualidade e Versionamento:** Pytest, Git, GitHub Actions
 
 ## Arquitetura em Camadas
@@ -26,22 +26,24 @@ app/
 ├── schemas/       # Contratos de entrada/saída e validações (Pydantic / Regex)
 ├── services/      # Regras de negócio do almoxarifado
 ├── repositories/  # Consultas SQL e controle de transações no PostgreSQL
+├── database.py    # Conexão com o PostgreSQL
+├── exceptions.py  # Exceções customizadas mapeadas para status HTTP
 └── main.py        # Ponto de entrada da aplicação FastAPI
 ```
 
 ## Roadmap (Desenvolvimento Incremental)
 
 ### Incremento 1 — Núcleo do Estoque
-- [ ] Configuração do ambiente (PostgreSQL, `.env`, estrutura de camadas)
-- [ ] Modelagem e criação das tabelas `categorias`, `materiais` e `movimentacoes`
-- [ ] CRUD de categorias e materiais (SKU único + Soft Delete)
-- [ ] Registro de `ENTRADA` e `SAIDA` com transação e bloqueio contra saldo negativo
+- [x] Configuração do ambiente (PostgreSQL, `.env`, estrutura de camadas)
+- [x] Modelagem e criação das tabelas `categorias`, `materiais` e `movimentacoes`
+- [x] CRUD de categorias e materiais (SKU único + Soft Delete)
+- [x] Registro de `ENTRADA` e `SAIDA` com transação e bloqueio contra saldo negativo
 
 ### Incremento 2 — Fluxo de Solicitações por Setor
-- [ ] Criação das tabelas `secoes`, `solicitacoes` e `itens_solicitacao`
-- [ ] Abertura de pedidos com múltiplos itens por seção
-- [ ] Aprovação total/parcial e rejeição de solicitações
-- [ ] Confirmação de entrega com baixa automática de estoque e registro no histórico
+- [x] Criação das tabelas `secoes`, `solicitacoes` e `itens_solicitacao`
+- [x] Abertura de pedidos com múltiplos itens por seção
+- [x] Aprovação total/parcial e rejeição de solicitações
+- [x] Confirmação de entrega com baixa automática de estoque e registro no histórico
 
 ### Incremento 3 — Segurança, Testes e Automação
 - [ ] Cadastro de `usuarios` com perfis (`SOLICITANTE`, `ADMIN`, `ALMOXARIFE`) e senha com hash
@@ -51,9 +53,25 @@ app/
 
 ## Como Executar Localmente
 
-> Em construção — instruções serão adicionadas ao final do Incremento 1.
+1. Clone o repositório e crie o ambiente virtual:
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
 
-# OBSERVAÇÕES
-  - Adicionar uma função na criação de lotes para editar as informações que foram recusadas, após a verificação de dados repetidos dentro do próprio lote e da verificação de o dado existe dentro do banco de dados.
+2. Copie o arquivo `.env.example` para `.env` e preencha as credenciais do seu PostgreSQL:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
 
+3. Crie o banco de dados `almoxarifado` no PostgreSQL e execute os scripts da pasta `sql/` em ordem:
+   - `sql/01_criar_tabelas.sql`
+   - `sql/02_criar_tabelas_solicitacoes.sql`
 
+4. Inicie o servidor FastAPI:
+   ```powershell
+   uvicorn app.main:app --reload
+   ```
+
+5. Acesse a documentação interativa (Swagger UI) em `http://127.0.0.1:8000/docs`.
