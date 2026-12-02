@@ -1,7 +1,7 @@
 from psycopg.errors import CheckViolation, ForeignKeyViolation, UniqueViolation
 
 from app.database import conectar
-from app.exceptions import ConflitoError, NaoEncontradoError
+from app.exceptions import AcessoNegadoError, ConflitoError, NaoEncontradoError
 from app.repositories import (
     material_repository,
     movimentacao_repository,
@@ -16,7 +16,16 @@ from app.schemas.solicitacao_schema import (
 )
 
 
-def criar_solicitacao(dados: SolicitacaoCreate):
+
+def criar_solicitacao(dados: SolicitacaoCreate, usuario_atual: dict):
+    if (
+        usuario_atual["perfil"] == "SOLICITANTE"
+        and dados.secao_id != usuario_atual["secao_id"]
+    ):
+        raise AcessoNegadoError(
+            "Você só pode abrir solicitações para a sua própria seção."
+        )
+    
     secao = secao_repository.buscar_por_id(dados.secao_id)
     if not secao:
         raise NaoEncontradoError(f"Seção com ID {dados.secao_id} não encontrada.")
@@ -68,18 +77,35 @@ def criar_solicitacao(dados: SolicitacaoCreate):
 
 
 def listar_solicitacoes(
+    usuario_atual: dict,
     status: StatusSolicitacao | None = None,
     secao_id: int | None = None,
 ):
+    if usuario_atual["perfil"] == "SOLICITANTE":
+        if secao_id is not None and secao_id != usuario_atual["secao_id"]:
+            raise AcessoNegadoError(
+                "Você só pode consultar solicitações da sua própria seção."
+            )
+        secao_id = usuario_atual["secao_id"]
+
     return solicitacao_repository.listar(status=status, secao_id=secao_id)
 
 
-def buscar_solicitacao_por_id(solicitacao_id: int):
+def buscar_solicitacao_por_id(solicitacao_id: int, usuario_atual: dict):
     solicitacao = solicitacao_repository.buscar_por_id(solicitacao_id)
     if not solicitacao:
         raise NaoEncontradoError(
             f"Solicitação com ID {solicitacao_id} não encontrada."
         )
+
+    if (
+        usuario_atual["perfil"] == "SOLICITANTE"
+        and solicitacao["secao_id"] != usuario_atual["secao_id"]
+    ):
+        raise AcessoNegadoError(
+            "Você não tem permissão para visualizar solicitações de outra seção."
+        )
+
     solicitacao["itens"] = solicitacao_repository.listar_itens(solicitacao_id)
     return solicitacao
 

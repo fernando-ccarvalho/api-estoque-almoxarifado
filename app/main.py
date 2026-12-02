@@ -2,12 +2,15 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.exceptions import AppError
+
 from app.routers import (
+    autenticacao_router,
     categoria_router,
     material_router,
     movimentacao_router,
     secao_router,
     solicitacao_router,
+    usuario_router,
 )
 
 app = FastAPI(
@@ -33,3 +36,5 @@ app.include_router(material_router.router)
 app.include_router(movimentacao_router.router)
 app.include_router(secao_router.router)
 app.include_router(solicitacao_router.router)
+app.include_router(autenticacao_router.router)
+app.include_router(usuario_router.router)
