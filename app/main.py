@@ -11,6 +11,7 @@ from app.routers import (
     secao_router,
     solicitacao_router,
     usuario_router,
+    relatorio_router
 )
 
 app = FastAPI(
@@ -38,3 +39,4 @@ app.include_router(secao_router.router)
 app.include_router(solicitacao_router.router)
 app.include_router(autenticacao_router.router)
 app.include_router(usuario_router.router)
+app.include_router(relatorio_router.router)

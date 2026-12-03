@@ -46,10 +46,10 @@ app/
 - [x] Confirmação de entrega com baixa automática de estoque e registro no histórico
 
 ### Incremento 3 — Segurança, Testes e Automação
-- [ ] Cadastro de `usuarios` com perfis (`SOLICITANTE`, `ADMIN`, `ALMOXARIFE`) e senha com hash
-- [ ] Autenticação e bloqueio de permissões por perfil
-- [ ] Relatório SQL de consumo por seção e período
-- [ ] Testes automatizados das regras críticas (Pytest) e pipeline no GitHub Actions
+- [x] Cadastro de `usuarios` com perfis (`SOLICITANTE`, `ADMIN`, `ALMOXARIFE`) e senha com hash
+- [x] Autenticação e bloqueio de permissões por perfil
+- [x] Relatório SQL de consumo por seção e período
+- [x] Testes automatizados das regras críticas (Pytest) e pipeline no GitHub Actions
 
 ## Como Executar Localmente
 
